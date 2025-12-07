@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>KeePassXC + KeePass2Android + Syncthing Setup Guide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            line-height: 1.6;
+            background: #fafafa;
+            color: #222;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-weight: 600;
+        }
+
+        h1 {
+            margin-bottom: 0.2rem;
+        }
+
+        h2 {
+            margin-top: 2rem;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 0.25rem;
+        }
+
+        code {
+            background: #eee;
+            padding: 0.1rem 0.25rem;
+            border-radius: 3px;
+            font-size: 0.95em;
+        }
+
+        pre {
+            background: #111;
+            color: #eee;
+            padding: 0.75rem;
+            overflow-x: auto;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        figure {
+            margin: 1rem 0;
+            padding: 0.75rem;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        figure img {
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        figure figcaption {
+            margin-top: 0.5rem;
+            font-size: 0.9em;
+            color: #555;
+            text-align: center;
+        }
+
+        .step {
+            margin-bottom: 0.75rem;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 0.1rem 0.5rem;
+            border-radius: 999px;
+            background: #e3f2fd;
+            font-size: 0.85em;
+            margin-right: 0.5rem;
+        }
+
+        ul,
+        ol {
+            margin-top: 0.25rem;
+        }
+
+        .tip {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>KeePassXC + KeePass2Android + Syncthing</h1>
+    <p>
+        Sync one encrypted password database between your desktop and Android using
+        <strong>KeePassXC</strong> (desktop), <strong>KeePass2Android</strong> (Android), and
+        <strong>Syncthing</strong> (secure, peer-to-peer file sync).
+    </p>
+
+    <div class="tip">
+        <strong>Note:</strong> Image files below (e.g. <code>images/keepassxc-install.png</code>) are placeholders.
+        Take your own screenshots and save them with matching file names in an <code>images/</code> folder.
+    </div>
+
+    <h2>0. What You’ll Install</h2>
+
+    <ul>
+        <li><span class="pill">Desktop</span> KeePassXC</li>
+        <li><span class="pill">Desktop</span> Syncthing</li>
+        <li><span class="pill">Android</span> KeePass2Android</li>
+        <li><span class="pill">Android</span> Syncthing</li>
+    </ul>
+
+    <p>
+        This guide assumes one desktop (Windows/macOS/Linux) and one Android phone.
+    </p>
+
+    <hr>
+
+    <h2>1. Install KeePassXC on Desktop</h2>
+
+    <div class="step">
+        <strong>Step 1.1 — Install KeePassXC</strong>
+        <ul>
+            <li><strong>Windows/macOS:</strong> go to <a href="https://keepassxc.org" target="_blank"
+                    rel="noreferrer">keepassxc.org</a> → <em>Downloads</em> → install.</li>
+            <li><strong>Linux:</strong> install from your package manager, e.g.:
+                <ul>
+                    <li>Debian/Ubuntu: <code>sudo apt install keepassxc</code></li>
+                    <li>Arch: <code>sudo pacman -S keepassxc</code></li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <figure>
+        <img src="images/keepassxc-install.png" alt="KeePassXC download or install screen">
+        <figcaption>Example: KeePassXC ready to install.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 1.2 — Create a New Password Database</strong>
+        <ol>
+            <li>Open KeePassXC.</li>
+            <li>Click <em>Database → New Database…</em>.</li>
+            <li>Choose a name, e.g. <code>Personal Passwords</code>.</li>
+            <li>Keep the default encryption settings (AES-256 is fine).</li>
+            <li>Choose a strong master password. Do not forget it.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/keepassxc-new-database.png" alt="KeePassXC new database wizard">
+        <figcaption>Creating a new KeePassXC database.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 1.3 — Save the Database in a Sync Folder</strong>
+        <ol>
+            <li>Create a folder to sync, e.g. <code>C:\Sync\Passwords</code> or <code>~/Sync/Passwords</code>.</li>
+            <li>Save your database as <code>passwords.kdbx</code> in that folder.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/keepassxc-save-database.png" alt="KeePassXC save kdbx file dialog">
+        <figcaption>Saving <code>passwords.kdbx</code> into your future Syncthing folder.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>2. Install Syncthing on Desktop</h2>
+
+    <div class="step">
+        <strong>Step 2.1 — Install Syncthing</strong>
+        <ul>
+            <li>Go to <a href="https://syncthing.net" target="_blank" rel="noreferrer">syncthing.net</a> →
+                <em>Downloads</em>.</li>
+            <li><strong>Windows/macOS:</strong> install via the provided installer or use Syncthing-Tray / Synctrayzor,
+                etc.</li>
+            <li><strong>Linux:</strong> install from your distro (e.g. <code>sudo pacman -S syncthing</code> or check
+                the Syncthing docs).</li>
+        </ul>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-download.png" alt="Syncthing download page">
+        <figcaption>Downloading Syncthing for your desktop OS.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 2.2 — Start Syncthing & Add the Password Folder</strong>
+        <ol>
+            <li>Start Syncthing. It usually opens a web UI in your browser (e.g. <code>http://127.0.0.1:8384</code>).
+            </li>
+            <li>Click <em>Add Folder</em>.</li>
+            <li>Folder Label: <code>Passwords</code></li>
+            <li>Folder Path: point it at the folder where <code>passwords.kdbx</code> lives.</li>
+            <li>Save/OK.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-add-folder.png" alt="Syncthing add folder dialog">
+        <figcaption>Syncthing folder pointing to your KeePassXC database.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>3. Install KeePass2Android + Syncthing on Android</h2>
+
+    <div class="step">
+        <strong>Step 3.1 — Install KeePass2Android</strong>
+        <ol>
+            <li>Open Google Play Store.</li>
+            <li>Search for <strong>KeePass2Android</strong>.</li>
+            <li>Install the standard app: “KeePass2Android Password Safe”.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/keepass2android-playstore.png" alt="KeePass2Android on Google Play Store">
+        <figcaption>Installing KeePass2Android from the Play Store.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 3.2 — Install Syncthing on Android</strong>
+        <ol>
+            <li>In Google Play Store, search for <strong>Syncthing</strong> or <strong>Syncthing-Fork</strong>.</li>
+            <li>Install one of the Syncthing Android clients (the official or Syncthing-Fork).</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-android-playstore.png" alt="Syncthing or Syncthing-Fork on Google Play Store">
+        <figcaption>Installing Syncthing on Android.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>4. Connect Desktop and Android in Syncthing</h2>
+
+    <div class="step">
+        <strong>Step 4.1 — Show Device ID on Desktop</strong>
+        <ol>
+            <li>On desktop Syncthing, open the web UI.</li>
+            <li>Click the <em>Actions</em> menu → <em>Show ID</em> (or similar).</li>
+            <li>Leave this screen visible; it shows a long device ID and a QR code.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-desktop-device-id.png" alt="Syncthing desktop device ID screen">
+        <figcaption>Desktop Syncthing device ID / QR code.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 4.2 — Add Desktop as a Device on Android</strong>
+        <ol>
+            <li>Open Syncthing on Android.</li>
+            <li>Tap <em>Add device</em>.</li>
+            <li>Scan the QR code from the desktop, or manually enter the device ID.</li>
+            <li>Give it a name like <code>Home PC</code> and save.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-android-add-device.png" alt="Syncthing Android add device screen">
+        <figcaption>Adding the desktop as a device in Syncthing on Android.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 4.3 — Accept Android Device on Desktop</strong>
+        <ol>
+            <li>On the desktop Syncthing UI, you should see a new device request.</li>
+            <li>Click <em>Add Device</em>, confirm the name, and save.</li>
+        </ol>
+    </div>
+
+    <div class="step">
+        <strong>Step 4.4 — Share the Password Folder to Android</strong>
+        <ol>
+            <li>On the desktop Syncthing UI, open the <code>Passwords</code> folder.</li>
+            <li>Click <em>Edit</em> or <em>Share</em>, and tick your Android device so it receives this folder.</li>
+            <li>On Android, accept the folder and choose a folder location, e.g.
+                <code>/sdcard/Syncthing/Passwords</code>.</li>
+            <li>Wait for sync to complete (folder should show as “Up to Date” on both devices).</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/syncthing-android-folder.png" alt="Syncthing Android folder receive screen">
+        <figcaption>Android receiving the <code>Passwords</code> folder from desktop.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>5. Open the Synced Database in KeePass2Android</h2>
+
+    <div class="step">
+        <strong>Step 5.1 — Point KeePass2Android at the Synced File</strong>
+        <ol>
+            <li>Open KeePass2Android.</li>
+            <li>Choose <em>Open Database</em>.</li>
+            <li>Select <em>File</em> (or local file) and browse to the Syncthing folder, e.g.
+                <code>/sdcard/Syncthing/Passwords/passwords.kdbx</code>.</li>
+            <li>Enter the same master password you use on desktop.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/keepass2android-open-file.png" alt="KeePass2Android open database screen">
+        <figcaption>Opening the synced <code>passwords.kdbx</code> in KeePass2Android.</figcaption>
+    </figure>
+
+    <div class="step">
+        <strong>Step 5.2 — Enable Autofill (Optional)</strong>
+        <ol>
+            <li>In KeePass2Android settings, enable <em>Autofill service</em> (exact name may vary by Android version).
+            </li>
+            <li>Grant the system permission so KeePass2Android can suggest logins in other apps.</li>
+        </ol>
+    </div>
+
+    <figure>
+        <img src="images/keepass2android-autofill.png" alt="KeePass2Android autofill settings">
+        <figcaption>Enabling Android autofill for logins.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>6. Daily Usage</h2>
+
+    <ul>
+        <li>Always edit your passwords using <strong>KeePassXC</strong> on desktop or <strong>KeePass2Android</strong>
+            on your phone, never both at the same time while Syncthing is mid-sync.</li>
+        <li>Leave Syncthing running on both devices whenever possible so changes sync automatically.</li>
+        <li>Back up your <code>.kdbx</code> file occasionally to an offline drive or another secure location.</li>
+    </ul>
+
+    <div class="tip">
+        <strong>Security reminder:</strong> The <code>.kdbx</code> file is fully encrypted, but the master
+        password is the key. Use a long, unique master password and do not share it.
+    </div>
+
+</body>
+
+</html>
