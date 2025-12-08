@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>TinkerWorks – KeePassXC + Keepass2Android + Syncthing</title>
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="site-title">TinkerWorks</h1>
+                <p class="site-tagline">Notes, tools, and tinkering guides.</p>
+            </div>
+
+            <nav class="nav">
+                <a href="index.html" class="nav-section-title">Home</a>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Tutorials</div>
+                    <a href="tutorial-keepass-sync.html" class="nav-link active">
+                        KeePassXC + Keepass2Android + Syncthing
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <header class="content-header">
+                <h2>KeePassXC + Keepass2Android + Syncthing</h2>
+                <p class="content-subtitle">
+                    Desktop and Android password sync, using only your own devices.
+                </p>
+            </header>
+
+            <section class="callout">
+                <p>
+                    Goal: One KeePass database file, synced between your desktop and
+                    Android, using Syncthing. No cloud accounts required.
+                </p>
+            </section>
+
+            <section>
+                <h3>0. Overview</h3>
+                <ol>
+                    <li>Install KeePassXC on your desktop.</li>
+                    <li>Create a password database and store it in a Syncthing folder.</li>
+                    <li>Install Syncthing on desktop and Android, sync that folder.</li>
+                    <li>Install Keepass2Android on Android and open the synced database.</li>
+                </ol>
+            </section>
+
+            <section>
+                <h3>1. Install KeePassXC on desktop</h3>
+
+                <p>
+                    Use your normal package manager, or download from
+                    the official KeePassXC site.
+                </p>
+
+                <ul>
+                    <li><strong>Linux (example, Arch)</strong>: <code>sudo pacman -S keepassxc</code></li>
+                    <li><strong>Debian/Ubuntu</strong>: <code>sudo apt install keepassxc</code></li>
+                    <li><strong>Windows/macOS</strong>:
+                        <a href="https://keepassxc.org">KeePassXC Official Site</a>
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>2. Create your KeePass database</h3>
+                <ol>
+                    <li>Choose <strong>Database → New Database…</strong>.</li>
+                    <figure class="screenshot">
+                        <img src="images/new_database_click.png" alt="KeePassXC new database dialog" />
+                    </figure>
+                    <li>Give it a name (e.g. <code>Personal Passwords</code>).</li>
+                    <figure class="screenshot">
+                        <img src="images/new_database_create.png" alt="KeePassXC new database dialog" />
+                    </figure>
+                    <li>
+                        Default is fine for Encryption Settings (just click continue).
+                    </li>
+                    <figure class="screenshot">
+                        <img src="images/db_encryption.png" alt="KeePassXC new database dialog" />
+                    </figure>
+                    <li>
+                        Set a strong master password.
+                        <b>This is the only password you must remember.</b>
+                        Write it down until you know you have it memorized.
+                    </li>
+                    <figure class="screenshot">
+                        <img src="images/good_password.png" alt="KeePassXC new database dialog" />
+                    </figure>
+                    <li>
+                        Save it somewhere convenient like <code>C:\Users\name\KeePassXC\passwords.kdbx</code>.
+                    </li>
+                </ol>
+            </section>
+
+            <section>
+                <h3>3. Install Syncthing on desktop</h3>
+
+                <p>Install Syncthing from your package manager or official downloads.</p>
+
+                <ul>
+                    <li><strong>Linux (example, Arch)</strong>: <code>sudo pacman -S syncthing</code></li>
+                    <li><strong>Debian/Ubuntu</strong>: <code>sudo apt install syncthing</code></li>
+                    <li><strong>Windows/macOS</strong>: <a href="https://syncthing.net/downloads/">Syncthing Official
+                            Site</a>.
+                    </li>
+                </ul>
+
+                <p>Then:</p>
+                <ol>
+                    <li>Run <code>syncthing</code> or start the Syncthing service.</li>
+                    <li>Open the web UI (usually <code>http://127.0.0.1:8384</code>).</li>
+                    <li>
+                        Add the folder containing your <code>passwords.kdbx</code> in Syncthing:
+                    </li>
+                </ol>
+
+                <figure class="screenshot">
+                    <img src="images/sync/add_folder_pc.png" alt="Syncthing desktop folder configuration" />
+                </figure>
+
+                <figure class="screenshot">
+                    <img src="images/sync/specify_path.png" alt="Syncthing desktop folder configuration" />
+                </figure>
+            </section>
+
+            <section>
+                <h3>4. Install Syncthing on Android</h3>
+
+                <ol>
+                    <li>Install <strong>Syncthing</strong> (or Syncthing-Fork) from the store.</li>
+                    <li>Open the app and complete the basic first-run steps.</li>
+                    <li>
+                        From the desktop Syncthing UI, add your Android device using its
+                        device ID (or accept the pairing request from the phone).
+                    </li>
+                    <li>
+                        Share the same password folder from desktop to Android, choose a
+                        folder path on Android (e.g. <code>/storage/emulated/0/Sync/passwords</code>).
+                    </li>
+                </ol>
+            </section>
+
+            <section>
+                <h3>5. Install Keepass2Android on Android</h3>
+
+                <ol>
+                    <li>Install <strong>Keepass2Android</strong> from the store.</li>
+                    <li>Open the app.</li>
+                    <li>Choose <strong>Open file…</strong> (or similar option).</li>
+                    <li>
+                        Navigate to the Syncthing folder on your phone and select
+                        <code>master.kdbx</code>.
+                    </li>
+                    <li>Enter the same master password you set in KeePassXC.</li>
+                </ol>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
